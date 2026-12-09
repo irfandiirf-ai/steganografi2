@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steganografi LSB — Kelompok 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="#" class="brand" onclick="return false;">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">StegaLSB</span>
+        </a>
+
+        <nav class="nav-links" role="tablist" aria-label="Menu Utama">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="encode">
+            Sisipkan Pesan
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="decode">
+            Ekstrak Pesan
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="analysis">
+            Analisis Piksel
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="about">
+            Cara Kerja
+          </button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <span class="nav-chip">Kelompok 1</span>
+        <button type="button" id="btn-sample-cover" class="btn btn-red btn-sm">
+          Gambar Contoh &rarr;
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrap">
+    <!-- Hero Section (2-Column Editorial Style) -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="breadcrumb">
+          <span>Tugas Kelompok 1</span>
+          <span class="sep">&rsaquo;</span>
+          <span>Steganografi Citra</span>
+          <span class="sep">&rsaquo;</span>
+          <span class="current">Metode LSB</span>
+        </div>
+        <h1 class="hero-title">
+          Sembunyikan pesan <span class="text-red">tanpa jejak</span>
+        </h1>
+        <div class="author-row">
+          <div class="avatar-dot">K1</div>
+          <div>
+            <div class="author-names">
+              <strong>Irfandi Abdillah</strong> (2503015008) &middot; <strong>Ramahadi Pratama</strong> (2603019001)
+            </div>
+            <div class="author-meta">
+              Least Significant Bit (1-bit / 2-bit) &middot; Enkripsi Opsional AES-256-GCM &middot; Output PNG Lossless
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <p class="hero-desc">
+          Aplikasi steganografi citra digital berbasis web untuk menyisipkan dan mengekstrak pesan teks rahasia ke dalam piksel gambar RGB secara presisi. Dilengkapi enkripsi AES-256, metrik MSE/PSNR, dan visualisasi bit-plane.
+        </p>
+        <div class="hero-cta">
+          <button type="button" class="btn btn-red" data-jump-tab="encode">
+            Mulai Sisipkan &rarr;
+          </button>
+          <button type="button" class="btn btn-dark" data-jump-tab="decode">
+            Ekstrak Pesan
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Framed App Showcase -->
+    <main class="app-frame">
+      <!-- PANEL 1: SISIPKAN PESAN -->
+      <section id="tab-encode" class="tab-panel active" role="tabpanel">
+        <div class="frame-bar">
+          <div class="frame-title">
+            <span class="dot-red"></span>
+            <strong>Mode Penyisipan (Encode)</strong>
+          </div>
+          <button type="button" id="btn-encode-reset" class="btn btn-dark btn-xs">
+            Reset
+          </button>
+        </div>
+
+        <div class="workbench">
+          <!-- Kolom Kiri: Stage Gambar -->
+          <div class="stage-col">
+            <div id="encode-dropzone" class="stage-dropzone" tabindex="0" role="button" aria-label="Pilih gambar penampung">
+              <input type="file" id="encode-file-input" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
+              <div class="dropzone-placeholder" id="encode-placeholder">
+                <p><strong>Klik atau seret gambar ke sini</strong></p>
+                <span>PNG, JPG, WebP, atau BMP &middot; Atau klik &ldquo;Gambar Contoh &rarr;&rdquo; di kanan atas</span>
+              </div>
+              <img id="encode-preview" class="stage-img hidden" alt="Preview Gambar Penampung" />
+            </div>
+
+            <div id="encode-image-meta" class="spec-bar hidden">
+              <span>Resolusi: <strong id="meta-resolution">-</strong></span>
+              <span>Kapasitas: <strong id="meta-capacity">-</strong></span>
+              <span>Ukuran: <strong id="meta-filesize">-</strong></span>
+            </div>
+
+            <!-- Hasil Stego -->
+            <div id="encode-result-card" class="result-strip hidden">
+              <div class="result-top">
+                <div>
+                  <strong>Stego-Image Siap Diunduh</strong>
+                  <span class="result-sub" id="metric-mode">-</span>
+                </div>
+                <a id="btn-download-stego" class="btn btn-red btn-sm" download="stego-image.png">
+                  Download PNG &rarr;
+                </a>
+              </div>
+
+              <div class="compare-split">
+                <div class="compare-item">
+                  <span class="compare-caption">Asli (Cover)</span>
+                  <img id="result-cover-img" alt="Gambar Asli" />
+                </div>
+                <div class="compare-item">
+                  <span class="compare-caption">Hasil (Stego)</span>
+                  <img id="result-stego-img" alt="Gambar Stego" />
+                </div>
+              </div>
+
+              <div class="stat-line">
+                <div><small>MSE</small><strong id="metric-mse">-</strong></div>
+                <div><small>PSNR</small><strong id="metric-psnr">-</strong></div>
+                <div><small>Total Bit</small><strong id="metric-bits">-</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Kontrol Pesan -->
+          <div class="control-col">
+            <div class="field">
+              <div class="field-label-row">
+                <label for="secret-message">Pesan Rahasia</label>
+                <span class="counter" id="capacity-pill">0 / 0 byte</span>
+              </div>
+              <textarea
+                id="secret-message"
+                class="control textarea"
+                rows="7"
+                placeholder="Ketik pesan rahasia yang ingin disembunyikan di dalam gambar..."
+              ></textarea>
+              <div class="bar-track">
+                <div class="bar-fill" id="capacity-bar"></div>
+              </div>
+              <p class="note" id="capacity-hint">Pilih gambar terlebih dahulu untuk menghitung kapasitas.</p>
+            </div>
+
+            <div class="field">
+              <label for="encode-bitdepth">Mode &amp; Kedalaman Bit LSB</label>
+              <select id="encode-bitdepth" class="control">
+                <option value="raw" selected>1-bit LSB Standar (Kompatibel Zsteg / Aperi'Solve / Web Lain)</option>
+                <option value="1">1-bit LSB Terstruktur (StegaLSB + Enkripsi AES-256)</option>
+                <option value="2">2-bit LSB Terstruktur (Kapasitas 2x lipat + AES-256)</option>
+              </select>
+              <p class="note">Untuk Zsteg/Aperi'Solve: gunakan mode Standar tanpa password &amp; minimal 8 karakter.</p>
+            </div>
+
+            <div class="field">
+              <label for="encode-password">Password Enkripsi <span class="muted">(opsional, AES-256)</span></label>
+              <div class="pw-group">
+                <input
+                  type="password"
+                  id="encode-password"
+                  class="control"
+                  placeholder="Kosongkan jika tanpa enkripsi"
+                />
+                <button type="button" class="btn-toggle" data-target="encode-password">Lihat</button>
+              </div>
+            </div>
+
+            <button type="button" id="btn-encode" class="btn btn-red btn-block" disabled>
+              Sisipkan Pesan ke Gambar &rarr;
+            </button>
+
+            <div id="encode-status" class="alert hidden" role="status"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: EKSTRAK PESAN -->
+      <section id="tab-decode" class="tab-panel" role="tabpanel">
+        <div class="frame-bar">
+          <div class="frame-title">
+            <span class="dot-red"></span>
+            <strong>Mode Ekstraksi (Decode)</strong>
+          </div>
+          <button type="button" id="btn-decode-reset" class="btn btn-dark btn-xs">
+            Reset
+          </button>
+        </div>
+
+        <div class="workbench">
+          <div class="stage-col">
+            <div id="decode-dropzone" class="stage-dropzone" tabindex="0" role="button" aria-label="Pilih gambar stego">
+              <input type="file" id="decode-file-input" accept="image/png,image/*" hidden />
+              <div class="dropzone-placeholder" id="decode-placeholder">
+                <p><strong>Klik atau seret file PNG stego ke sini</strong></p>
+                <span>Gunakan file PNG asli hasil StegaLSB tanpa kompresi ulang</span>
+              </div>
+              <img id="decode-preview" class="stage-img hidden" alt="Preview Gambar Stego" />
+            </div>
+
+            <!-- Visualisasi Piksel & Bit LSB saat Decode -->
+            <div id="decode-visuals-box" class="result-strip hidden">
+              <div class="result-top">
+                <div>
+                  <strong>Visualisasi Area &amp; Bit LSB</strong>
+                  <span class="result-sub">Area merah menandakan piksel yang diekstrak menjadi pesan</span>
+                </div>
+              </div>
+
+              <div class="decode-visuals-grid">
+                <div class="compare-item">
+                  <span class="compare-caption">Peta Piksel Pembawa Pesan (Ukuran Asli)</span>
+                  <canvas id="decode-bitplane-canvas"></canvas>
+                </div>
+                <div class="compare-item compare-left">
+                  <span class="compare-caption">Sampel Bit LSB (3 Piksel Pertama)</span>
+                  <div id="decode-pixel-strip" class="pixel-strip"></div>
+                </div>
+              </div>
+
+              <div class="compare-item mt-12">
+                <span class="compare-caption" id="decode-zoom-caption">Zoom Pojok Kiri Atas</span>
+                <div class="zoom-wrap">
+                  <canvas id="decode-zoom-canvas" class="pixelated"></canvas>
+                </div>
+                <div class="zoom-legend">
+                  <span><i class="lg lg-r1"></i>Pesan, LSB = 1</span>
+                  <span><i class="lg lg-r0"></i>Pesan, LSB = 0</span>
+                  <span><i class="lg lg-g1"></i>Bukan pesan, LSB = 1</span>
+                  <span><i class="lg lg-g0"></i>Bukan pesan, LSB = 0</span>
+                </div>
+              </div>
+
+              <div class="compare-item compare-left mt-12">
+                <span class="compare-caption">Susun Bit &rarr; Byte &rarr; Karakter (12 Byte Pertama)</span>
+                <div class="byte-table-wrap">
+                  <table class="byte-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>8 Bit LSB</th>
+                        <th>Hex</th>
+                        <th>Huruf</th>
+                        <th>Keterangan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="decode-byte-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-col">
+            <div class="field">
+              <label for="decode-password">Password Dekripsi <span class="muted">(jika pesan dikunci)</span></label>
+              <div class="pw-group">
+                <input
+                  type="password"
+                  id="decode-password"
+                  class="control"
+                  placeholder="Masukkan password..."
+                />
+                <button type="button" class="btn-toggle" data-target="decode-password">Lihat</button>
+              </div>
+            </div>
+
+            <button type="button" id="btn-decode" class="btn btn-red btn-block" disabled>
+              Ekstrak Pesan Rahasia &rarr;
+            </button>
+
+            <div id="decode-status" class="alert hidden" role="status"></div>
+
+            <!-- Alur Proses Decode -->
+            <div id="decode-steps-box" class="decode-steps hidden">
+              <div class="steps-title">Alur Proses Ekstraksi</div>
+              <ul class="step-list" id="decode-step-list">
+                <li class="step-item" data-step="read">
+                  <span class="step-dot"></span>
+                  <div class="step-body">
+                    <strong>1. Membaca Piksel Citra</strong>
+                    <span class="step-detail">Menunggu...</span>
+                  </div>
+                </li>
+                <li class="step-item" data-step="detect">
+                  <span class="step-dot"></span>
+                  <div class="step-body">
+                    <strong>2. Deteksi Format &amp; Header</strong>
+                    <span class="step-detail">Menunggu...</span>
+                  </div>
+                </li>
+                <li class="step-item" data-step="extract">
+                  <span class="step-dot"></span>
+                  <div class="step-body">
+                    <strong>3. Ekstraksi Bit LSB (R, G, B)</strong>
+                    <span class="step-detail">Menunggu...</span>
+                  </div>
+                </li>
+                <li class="step-item" data-step="decrypt">
+                  <span class="step-dot"></span>
+                  <div class="step-body">
+                    <strong>4. Dekripsi / Dekode Teks</strong>
+                    <span class="step-detail">Menunggu...</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="field mt-20">
+              <div class="field-label-row">
+                <label for="decoded-output">Hasil Pesan</label>
+                <button type="button" id="btn-copy-decoded" class="btn btn-dark btn-xs" disabled>
+                  Salin Teks
+                </button>
+              </div>
+              <div class="badges" id="decode-badges"></div>
+              <textarea
+                id="decoded-output"
+                class="control textarea"
+                rows="8"
+                readonly
+                placeholder="Pesan rahasia yang ditemukan akan tampil di sini..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: ANALISIS PIKSEL -->
+      <section id="tab-analysis" class="tab-panel" role="tabpanel">
+        <div class="frame-bar">
+          <div class="frame-title">
+            <span class="dot-red"></span>
+            <strong>Analisis Bit-Plane &amp; Peta Perbedaan</strong>
+          </div>
+          <span class="note-inline" id="analysis-status-text">Belum ada gambar yang diproses.</span>
+        </div>
+
+        <div id="analysis-empty" class="empty-box">
+          Lakukan proses <strong>Sisipkan Pesan</strong> terlebih dahulu untuk melihat peta perbedaan piksel dan bit-plane LSB secara visual.
+        </div>
+
+        <div id="analysis-visuals" class="compare-split hidden">
+          <div class="compare-item">
+            <span class="compare-caption">Peta Perbedaan Piksel (Diperkuat 128&times;)</span>
+            <canvas id="canvas-diff"></canvas>
+            <p class="note">Titik terang menandakan piksel yang bit LSB-nya berubah.</p>
+          </div>
+          <div class="compare-item">
+            <span class="compare-caption">LSB Bit-Plane (Bit ke-0 Kanal Merah)</span>
+            <canvas id="canvas-bitplane"></canvas>
+            <p class="note">Pola biner dari bit paling tidak signifikan pada citra stego.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: CARA KERJA -->
+      <section id="tab-about" class="tab-panel" role="tabpanel">
+        <div class="frame-bar">
+          <div class="frame-title">
+            <span class="dot-red"></span>
+            <strong>Cara Kerja &amp; Identitas Kelompok</strong>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <div>
+            <h3>Alur Algoritma LSB</h3>
+            <ol class="simple-list">
+              <li><strong>Pembacaan Piksel RGB:</strong> Setiap piksel gambar memiliki komponen Merah, Hijau, dan Biru (8-bit, rentang 0&ndash;255).</li>
+              <li><strong>Penyisipan Bit:</strong> Bit paling kanan (LSB) pada setiap kanal warna diganti dengan bit data pesan. Perubahan nilai maksimal hanya &plusmn;1 (mode 1-bit) sehingga tak terlihat oleh mata.</li>
+              <li><strong>Header Terstruktur:</strong> Sebelum isi pesan, disisipkan signature <code>STG1</code> (4 byte), flag enkripsi (1 byte), dan panjang payload (4 byte).</li>
+              <li><strong>Enkripsi AES-256-GCM:</strong> Jika password diisi, teks dienkripsi dengan derivasi kunci PBKDF2-SHA256 sebelum masuk ke piksel.</li>
+              <li><strong>Output PNG Lossless:</strong> Hasil wajib disimpan sebagai PNG agar bit LSB tidak rusak oleh kompresi lossy.</li>
+            </ol>
+          </div>
+
+          <div>
+            <h3>Anggota Kelompok 1</h3>
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Lengkap</th>
+                  <th>NIM</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>Irfandi Abdillah</td>
+                  <td><code>2503015008</code></td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>Ramahadi Pratama</td>
+                  <td><code>2603019001</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="stego.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+</body>
+</html>
