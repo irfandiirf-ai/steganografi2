@@ -807,7 +807,8 @@ canvas.pixelated {
 }
 
 .byte-table-wrap {
-  overflow-x: auto;
+  max-height: 420px;
+  overflow: auto;
 }
 
 .byte-table {
@@ -829,6 +830,9 @@ canvas.pixelated {
   color: var(--text-dim);
   font-weight: 600;
   font-family: var(--font-sans);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
 }
 
 .byte-table td {

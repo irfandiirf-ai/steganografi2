@@ -454,8 +454,7 @@
     if (!body) return;
     const isStg = result.format === "STG1";
     const totalLen = isStg ? 9 + result.payloadBytes : result.payloadBytes + 1;
-    const count = Math.min(12, totalLen);
-    const rows = StegoEngine.getLeadingBytes(imageData, count, result.bitDepth);
+    const rows = StegoEngine.getLeadingBytes(imageData, totalLen, result.bitDepth);
 
     const roleOf = (i) => {
       if (isStg) {
