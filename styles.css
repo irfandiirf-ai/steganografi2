@@ -9,7 +9,8 @@
   --text-dim: #71717a;
   --red: #e12d2d;
   --red-hover: #c81e1e;
-  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display:
+    "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -29,7 +30,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Sticky Top Navbar */
 .navbar {
   position: sticky;
   top: 0;
@@ -95,7 +95,9 @@ body {
   padding: 6px 12px;
   border-radius: 6px;
   cursor: pointer;
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
 
 .tab-btn:hover {
@@ -125,14 +127,12 @@ body {
   border-radius: 6px;
 }
 
-/* Page Container */
 .page-wrap {
   max-width: 1180px;
   margin: 0 auto;
   padding: 36px 24px 56px;
 }
 
-/* Editorial Hero (2 Columns like Wensity) */
 .hero {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
@@ -220,7 +220,6 @@ body {
   gap: 10px;
 }
 
-/* Main App Frame */
 .app-frame {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -268,7 +267,6 @@ body {
   color: var(--text-dim);
 }
 
-/* Workbench */
 .workbench {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -287,7 +285,9 @@ body {
   padding: 16px;
   cursor: pointer;
   background: #0c0c0e;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .stage-dropzone:hover,
@@ -332,7 +332,6 @@ body {
   color: var(--text);
 }
 
-/* Result Strip */
 .result-strip {
   margin-top: 16px;
   border: 1px solid var(--border);
@@ -410,7 +409,6 @@ body {
   color: var(--text);
 }
 
-/* Form Controls */
 .field {
   margin-bottom: 16px;
 }
@@ -523,7 +521,6 @@ body {
   margin-top: 6px;
 }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -537,7 +534,10 @@ body {
   cursor: pointer;
   text-decoration: none;
   border: 1px solid transparent;
-  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    opacity 0.15s;
 }
 
 .btn:disabled {
@@ -580,7 +580,6 @@ body {
   border-color: var(--border-hover);
 }
 
-/* Alerts */
 .alert {
   margin-top: 12px;
   padding: 9px 12px;
@@ -607,7 +606,6 @@ body {
   color: var(--text-muted);
 }
 
-/* Decode Steps Flow */
 .decode-steps {
   margin-top: 14px;
   padding: 12px 14px;
@@ -686,7 +684,6 @@ body {
   word-break: break-word;
 }
 
-/* Decode Visuals */
 .decode-visuals-grid {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
@@ -796,10 +793,18 @@ canvas.pixelated {
   border: 1px solid var(--border-hover);
 }
 
-.lg-r1 { background: #ff4040; }
-.lg-r0 { background: #7a1414; }
-.lg-g1 { background: #9a9a9a; }
-.lg-g0 { background: #2a2a2a; }
+.lg-r1 {
+  background: #ff4040;
+}
+.lg-r0 {
+  background: #7a1414;
+}
+.lg-g1 {
+  background: #9a9a9a;
+}
+.lg-g0 {
+  background: #2a2a2a;
+}
 
 .byte-table-wrap {
   overflow-x: auto;
@@ -840,11 +845,16 @@ canvas.pixelated {
   font-size: 0.72rem;
 }
 
-.byte-table tr.role-header td .role { color: #f59e0b; }
-.byte-table tr.role-msg td .role { color: #6ee7b7; }
-.byte-table tr.role-end td .role { color: #ff5c5c; }
+.byte-table tr.role-header td .role {
+  color: #f59e0b;
+}
+.byte-table tr.role-msg td .role {
+  color: #6ee7b7;
+}
+.byte-table tr.role-end td .role {
+  color: #ff5c5c;
+}
 
-/* Badges */
 .badges {
   display: flex;
   flex-wrap: wrap;
@@ -867,7 +877,6 @@ canvas.pixelated {
   color: #6ee7b7;
 }
 
-/* Analysis & About */
 .empty-box {
   padding: 32px;
   text-align: center;

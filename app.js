@@ -1,22 +1,14 @@
-/**
- * StegaShield UI Controller
- * Kelompok 1: Irfandi Abdillah (2503015008) & Ramahadi Pratama (2603019001)
- */
-
 (() => {
   const utf8Encoder = new TextEncoder();
 
-  // State
   let coverImageData = null;
   let coverDataUrl = null;
   let stegoImageData = null;
   let decodeImageData = null;
 
-  // DOM Elements - Tabs
   const tabButtons = document.querySelectorAll(".tab-btn");
   const tabPanels = document.querySelectorAll(".tab-panel");
 
-  // DOM Elements - Encode
   const encodeDropzone = document.getElementById("encode-dropzone");
   const encodeFileInput = document.getElementById("encode-file-input");
   const encodePlaceholder = document.getElementById("encode-placeholder");
@@ -36,7 +28,6 @@
   const btnEncodeReset = document.getElementById("btn-encode-reset");
   const encodeStatus = document.getElementById("encode-status");
 
-  // DOM Elements - Encode Result
   const encodeResultCard = document.getElementById("encode-result-card");
   const resultCoverImg = document.getElementById("result-cover-img");
   const resultStegoImg = document.getElementById("result-stego-img");
@@ -46,7 +37,6 @@
   const metricBits = document.getElementById("metric-bits");
   const metricMode = document.getElementById("metric-mode");
 
-  // DOM Elements - Decode
   const decodeDropzone = document.getElementById("decode-dropzone");
   const decodeFileInput = document.getElementById("decode-file-input");
   const decodePlaceholder = document.getElementById("decode-placeholder");
@@ -64,14 +54,12 @@
   const decodeBitplaneCanvas = document.getElementById("decode-bitplane-canvas");
   const decodePixelStrip = document.getElementById("decode-pixel-strip");
 
-  // DOM Elements - Analysis
   const analysisEmpty = document.getElementById("analysis-empty");
   const analysisVisuals = document.getElementById("analysis-visuals");
   const analysisStatusText = document.getElementById("analysis-status-text");
   const canvasDiff = document.getElementById("canvas-diff");
   const canvasBitplane = document.getElementById("canvas-bitplane");
 
-  // Tab Navigation
   function switchTab(target) {
     tabButtons.forEach((b) => {
       const active = b.dataset.tab === target;
@@ -94,7 +82,6 @@
     });
   });
 
-  // Password Toggle
   document.querySelectorAll(".btn-toggle").forEach((btn) => {
     btn.addEventListener("click", () => {
       const input = document.getElementById(btn.dataset.target);
@@ -104,7 +91,6 @@
     });
   });
 
-  // Helpers
   function formatBytes(bytes) {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -198,7 +184,6 @@
     });
   }
 
-  // Capacity & Validation Updater
   function getSelectedBitConfig() {
     const val = encodeBitdepth.value;
     if (val === "raw") {
@@ -237,7 +222,8 @@
     capacityBar.className = "bar-fill";
     if (isOver) {
       capacityBar.classList.add("over");
-      capacityHint.textContent = "Pesan melebihi kapasitas gambar. Gunakan gambar lebih besar atau mode 2-bit LSB.";
+      capacityHint.textContent =
+        "Pesan melebihi kapasitas gambar. Gunakan gambar lebih besar atau mode 2-bit LSB.";
     } else if (pct > 75) {
       capacityBar.classList.add("warn");
       capacityHint.textContent = `Terpakai ${pct.toFixed(1)}% dari kapasitas maksimum.`;
@@ -252,12 +238,17 @@
     btnEncode.disabled = rawMsgBytes === 0 || isOver;
   }
 
-  // Cover Image Handler
   async function handleCoverFile(file) {
     hideAlert(encodeStatus);
     try {
       const loaded = await loadImageFileToData(file);
-      applyCoverData(loaded.imageData, loaded.dataUrl, loaded.width, loaded.height, loaded.fileSize);
+      applyCoverData(
+        loaded.imageData,
+        loaded.dataUrl,
+        loaded.width,
+        loaded.height,
+        loaded.fileSize,
+      );
     } catch (err) {
       showAlert(encodeStatus, err.message, "error");
     }
@@ -278,7 +269,6 @@
     updateCapacityUI();
   }
 
-  // Generate Sample Cover Image
   btnSampleCover.addEventListener("click", () => {
     hideAlert(encodeStatus);
     const canvas = document.createElement("canvas");
@@ -286,7 +276,6 @@
     canvas.height = 400;
     const ctx = canvas.getContext("2d");
 
-    // Rich gradient sky & geometric landscape for realistic LSB testing
     const grad = ctx.createLinearGradient(0, 0, 640, 400);
     grad.addColorStop(0, "#1e3a8a");
     grad.addColorStop(0.55, "#0f766e");
@@ -294,13 +283,11 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 640, 400);
 
-    // Sun / glow
     ctx.fillStyle = "rgba(251, 191, 36, 0.85)";
     ctx.beginPath();
     ctx.arc(490, 105, 48, 0, Math.PI * 2);
     ctx.fill();
 
-    // Mountains
     ctx.fillStyle = "#1e293b";
     ctx.beginPath();
     ctx.moveTo(0, 400);
@@ -325,7 +312,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Watermark label
     ctx.fillStyle = "rgba(255,255,255,0.65)";
     ctx.font = "600 14px sans-serif";
     ctx.fillText("StegaShield Sample Cover (640x400)", 18, 30);
@@ -340,7 +326,6 @@
   encodePassword.addEventListener("input", updateCapacityUI);
   encodeBitdepth.addEventListener("change", updateCapacityUI);
 
-  // Encode Button
   btnEncode.addEventListener("click", async () => {
     if (!coverImageData) return;
     hideAlert(encodeStatus);
@@ -355,7 +340,7 @@
         secretMessage.value,
         encodePassword.value,
         bitDepth,
-        mode
+        mode,
       );
 
       stegoImageData = result.stegoImageData;
@@ -366,25 +351,23 @@
       btnDownloadStego.href = stegoUrl;
 
       metricMse.textContent = result.mse.toFixed(6);
-      metricPsnr.textContent =
-        result.psnr === Infinity ? "∞ dB" : `${result.psnr.toFixed(2)} dB`;
+      metricPsnr.textContent = result.psnr === Infinity ? "∞ dB" : `${result.psnr.toFixed(2)} dB`;
       metricBits.textContent = `${result.totalBits.toLocaleString("id-ID")} bit`;
       const modeLabel =
         result.mode === "raw"
           ? "Raw LSB (Kompatibel Web Lain)"
           : result.encrypted
-          ? "Terenkripsi AES-256"
-          : "Mode STG1";
+            ? "Terenkripsi AES-256"
+            : "Mode STG1";
       metricMode.textContent = `${result.bitDepth}-bit LSB • ${modeLabel}`;
 
       encodeResultCard.classList.remove("hidden");
       showAlert(
         encodeStatus,
         "Pesan berhasil disisipkan ke dalam gambar! Silakan unduh Stego-Image (PNG) di bawah.",
-        "success"
+        "success",
       );
 
-      // Update Analysis Tab
       StegoEngine.renderDiffMap(coverImageData, stegoImageData, canvasDiff);
       StegoEngine.renderBitPlane(stegoImageData, canvasBitplane);
       analysisEmpty.classList.add("hidden");
@@ -398,7 +381,6 @@
     }
   });
 
-  // Reset Encode
   btnEncodeReset.addEventListener("click", () => {
     coverImageData = null;
     coverDataUrl = null;
@@ -462,7 +444,7 @@
             <span class="bin-ch">B:${splitBin(p.bBin)}</span>
           </div>
         </div>
-      </div>`
+      </div>`,
       )
       .join("");
   }
@@ -500,7 +482,6 @@
       .join("");
   }
 
-  // Decode Image Handler
   async function handleDecodeFile(file) {
     hideAlert(decodeStatus);
     decodedOutput.value = "";
@@ -523,7 +504,6 @@
 
   wireDropzone(decodeDropzone, decodeFileInput, handleDecodeFile);
 
-  // Decode Button
   btnDecode.addEventListener("click", async () => {
     if (!decodeImageData) return;
     hideAlert(decodeStatus);
@@ -536,7 +516,7 @@
       const result = await StegoEngine.extractMessage(
         decodeImageData,
         decodePassword.value,
-        updateDecodeStep
+        updateDecodeStep,
       );
 
       decodedOutput.value = result.message;
@@ -551,20 +531,19 @@
         <span class="pill">${result.payloadBytes} byte payload</span>
       `;
 
-      // Tampilkan visualisasi area piksel & sampel bit LSB
       const headerOverhead = result.format === "STG1" ? 9 : 1;
       const totalBitsUsed = (result.payloadBytes + headerOverhead) * 8;
       StegoEngine.renderDecodeBitMap(
         decodeImageData,
         totalBitsUsed,
         decodeBitplaneCanvas,
-        result.bitDepth
+        result.bitDepth,
       );
       const zoomInfo = StegoEngine.renderDecodeZoom(
         decodeImageData,
         totalBitsUsed,
         document.getElementById("decode-zoom-canvas"),
-        result.bitDepth
+        result.bitDepth,
       );
       document.getElementById("decode-zoom-caption").textContent =
         `Zoom Pojok Kiri Atas (${zoomInfo.cropW}×${zoomInfo.cropH} piksel diperbesar) — ` +
@@ -585,7 +564,6 @@
     }
   });
 
-  // Copy Decoded Output
   btnCopyDecoded.addEventListener("click", async () => {
     if (!decodedOutput.value) return;
     try {
@@ -601,7 +579,6 @@
     }
   });
 
-  // Reset Decode
   btnDecodeReset.addEventListener("click", () => {
     decodeImageData = null;
     decodeFileInput.value = "";

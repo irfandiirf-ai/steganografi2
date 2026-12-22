@@ -1,15 +1,6 @@
-/**
- * StegaShield / StegaLSB Core Engine
- * Mendukung:
- * 1. Mode Raw LSB Standar (b1,rgb,lsb,xy + null-byte) -> Kompatibel dengan Zsteg, Aperi'Solve, StegOnline, dll.
- * 2. Mode Terstruktur STG1 (1-bit / 2-bit LSB + Enkripsi AES-256-GCM)
- *
- * Kelompok 1: Irfandi Abdillah (2503015008) & Ramahadi Pratama (2603019001)
- */
-
 const StegoEngine = (() => {
-  const MAGIC = [0x53, 0x54, 0x47, 0x31]; // "STG1"
-  const HEADER_BYTES = 9; // 4 (magic) + 1 (flags) + 4 (uint32 payload length)
+  const MAGIC = [0x53, 0x54, 0x47, 0x31];
+  const HEADER_BYTES = 9;
   const SALT_BYTES = 16;
   const IV_BYTES = 12;
   const PBKDF2_ITERATIONS = 100000;
@@ -21,7 +12,7 @@ const StegoEngine = (() => {
     if (!window.crypto || !window.crypto.subtle) {
       throw new Error(
         "Web Crypto API (AES-256) memerlukan konteks aman (localhost atau HTTPS). " +
-          "Buka melalui http://localhost/steganografi2 atau kosongkan password untuk mode tanpa enkripsi."
+          "Buka melalui http://localhost/steganografi2 atau kosongkan password untuk mode tanpa enkripsi.",
       );
     }
   }
@@ -33,7 +24,7 @@ const StegoEngine = (() => {
       textEncoder.encode(password),
       { name: "PBKDF2" },
       false,
-      ["deriveKey"]
+      ["deriveKey"],
     );
 
     return window.crypto.subtle.deriveKey(
@@ -46,7 +37,7 @@ const StegoEngine = (() => {
       keyMaterial,
       { name: "AES-GCM", length: 256 },
       false,
-      ["encrypt", "decrypt"]
+      ["encrypt", "decrypt"],
     );
   }
 
@@ -59,7 +50,7 @@ const StegoEngine = (() => {
     const encryptedBuffer = await window.crypto.subtle.encrypt(
       { name: "AES-GCM", iv },
       key,
-      textEncoder.encode(plainText)
+      textEncoder.encode(plainText),
     );
 
     const cipherBytes = new Uint8Array(encryptedBuffer);
@@ -86,7 +77,7 @@ const StegoEngine = (() => {
       const decryptedBuffer = await window.crypto.subtle.decrypt(
         { name: "AES-GCM", iv },
         key,
-        cipherBytes
+        cipherBytes,
       );
       return textDecoder.decode(new Uint8Array(decryptedBuffer));
     } catch {
@@ -108,7 +99,7 @@ const StegoEngine = (() => {
   function getMaxCapacityBytes(imageData, bitDepth = 1, rawMode = false) {
     const channels = countUsableChannels(imageData);
     const totalBytes = Math.floor((channels * bitDepth) / 8);
-    const overhead = rawMode ? 1 : HEADER_BYTES; // rawMode hanya butuh 1 byte null-terminator
+    const overhead = rawMode ? 1 : HEADER_BYTES;
     return Math.max(0, totalBytes - overhead);
   }
 
@@ -176,9 +167,6 @@ const StegoEngine = (() => {
     return result;
   }
 
-  /**
-   * Membaca Raw LSB (b1,rgb,lsb,xy) hingga byte null (0x00).
-   */
   function readNullTerminatedRawLsb(imageData, maxReadBytes = 65536) {
     const data = imageData.data;
     const bytes = [];
@@ -227,23 +215,12 @@ const StegoEngine = (() => {
     return { mse, psnr };
   }
 
-  /**
-   * mode: "raw" (1-bit RGB standar tanpa header, kompatibel Zsteg/web lain)
-   *       "stg1" (header STG1, mendukung 1-bit/2-bit dan AES-256)
-   */
-  async function embedMessage(
-    coverImageData,
-    message,
-    password = "",
-    bitDepth = 1,
-    mode = "raw"
-  ) {
+  async function embedMessage(coverImageData, message, password = "", bitDepth = 1, mode = "raw") {
     if (!message || message.length === 0) {
       throw new Error("Pesan rahasia tidak boleh kosong.");
     }
 
     const useEncryption = password.length > 0;
-    // Jika user mengisi password, otomatis pakai mode STG1 terstruktur
     const effectiveMode = useEncryption || bitDepth > 1 ? "stg1" : mode;
 
     let packet;
@@ -254,10 +231,9 @@ const StegoEngine = (() => {
       const maxBytes = getMaxCapacityBytes(coverImageData, 1, true);
       if (msgBytes.length > maxBytes) {
         throw new Error(
-          `Pesan terlalu panjang (${msgBytes.length} byte). Kapasitas maksimum gambar ini adalah ${maxBytes} byte.`
+          `Pesan terlalu panjang (${msgBytes.length} byte). Kapasitas maksimum gambar ini adalah ${maxBytes} byte.`,
         );
       }
-      // Raw UTF-8 + 0x00 null-terminator (b1,rgb,lsb,xy)
       packet = new Uint8Array(msgBytes.length + 1);
       packet.set(msgBytes, 0);
       packet[msgBytes.length] = 0x00;
@@ -270,7 +246,7 @@ const StegoEngine = (() => {
       const maxBytes = getMaxCapacityBytes(coverImageData, bitDepth, false);
       if (payload.length > maxBytes) {
         throw new Error(
-          `Pesan terlalu panjang (${payload.length} byte). Kapasitas maksimum gambar ini pada ${bitDepth}-bit LSB adalah ${maxBytes} byte.`
+          `Pesan terlalu panjang (${payload.length} byte). Kapasitas maksimum gambar ini pada ${bitDepth}-bit LSB adalah ${maxBytes} byte.`,
         );
       }
 
@@ -291,7 +267,7 @@ const StegoEngine = (() => {
       coverImageData,
       packet,
       bitDepth,
-      effectiveMode === "raw"
+      effectiveMode === "raw",
     );
     const { mse, psnr } = calculateMetrics(coverImageData, stegoImageData);
 
@@ -319,7 +295,6 @@ const StegoEngine = (() => {
 
   function isLikelyReadableText(str) {
     if (!str || str.length === 0) return false;
-    // Pastikan bukan deretan control character acak dari gambar biasa
     let printable = 0;
     for (let i = 0; i < str.length; i++) {
       const code = str.charCodeAt(i);
@@ -342,12 +317,12 @@ const StegoEngine = (() => {
     await report(
       "read",
       "active",
-      `Memuat ${stegoImageData.width}×${stegoImageData.height} px (${totalPixels.toLocaleString("id-ID")} piksel)...`
+      `Memuat ${stegoImageData.width}×${stegoImageData.height} px (${totalPixels.toLocaleString("id-ID")} piksel)...`,
     );
     await report(
       "read",
       "done",
-      `${stegoImageData.width}×${stegoImageData.height} px siap dipindai`
+      `${stegoImageData.width}×${stegoImageData.height} px siap dipindai`,
     );
 
     await report("detect", "active", "Memeriksa signature STG1 (1-bit / 2-bit) & Raw LSB...");
@@ -355,7 +330,6 @@ const StegoEngine = (() => {
     let detectedBitDepth = null;
     let headerBytes = null;
 
-    // 1. Cek format terstruktur STG1 terlebih dahulu (1-bit atau 2-bit)
     for (const depth of [1, 2]) {
       const candidate = readBytesFromPixels(stegoImageData, HEADER_BYTES, depth);
       if (hasMagicHeader(candidate)) {
@@ -377,7 +351,7 @@ const StegoEngine = (() => {
       await report(
         "detect",
         "done",
-        `Terdeteksi format STG1 (${detectedBitDepth}-bit LSB, ${isEncrypted ? "AES-256" : "Plaintext"})`
+        `Terdeteksi format STG1 (${detectedBitDepth}-bit LSB, ${isEncrypted ? "AES-256" : "Plaintext"})`,
       );
 
       const maxBytes = getMaxCapacityBytes(stegoImageData, detectedBitDepth, false);
@@ -386,15 +360,11 @@ const StegoEngine = (() => {
         throw new Error("Header pesan tidak valid atau ukuran payload melebihi kapasitas gambar.");
       }
 
-      await report(
-        "extract",
-        "active",
-        `Mengambil ${payloadLength} byte dari kanal R, G, B...`
-      );
+      await report("extract", "active", `Mengambil ${payloadLength} byte dari kanal R, G, B...`);
       const fullPacket = readBytesFromPixels(
         stegoImageData,
         HEADER_BYTES + payloadLength,
-        detectedBitDepth
+        detectedBitDepth,
       );
       if (!fullPacket) {
         await report("extract", "error", "Gagal membaca seluruh bit payload");
@@ -403,7 +373,7 @@ const StegoEngine = (() => {
       await report(
         "extract",
         "done",
-        `${(payloadLength * 8).toLocaleString("id-ID")} bit (${payloadLength} byte) diekstrak`
+        `${(payloadLength * 8).toLocaleString("id-ID")} bit (${payloadLength} byte) diekstrak`,
       );
 
       const payload = fullPacket.slice(HEADER_BYTES);
@@ -413,7 +383,7 @@ const StegoEngine = (() => {
         if (!password) {
           await report("decrypt", "error", "Password dekripsi AES-256 belum diisi");
           throw new Error(
-            "Pesan ini dilindungi enkripsi AES-256. Silakan masukkan kunci dekripsi (password)."
+            "Pesan ini dilindungi enkripsi AES-256. Silakan masukkan kunci dekripsi (password).",
           );
         }
         await report("decrypt", "active", "Menurunkan kunci PBKDF2 & mendekripsi AES-256-GCM...");
@@ -444,8 +414,11 @@ const StegoEngine = (() => {
       };
     }
 
-    // 2. Fallback: Cek Raw LSB standar (b1,rgb,lsb,xy) agar bisa membaca dari web lain / Zsteg
-    await report("detect", "done", "Signature STG1 tidak ada, mencoba mode Raw LSB (b1,rgb,lsb,xy)");
+    await report(
+      "detect",
+      "done",
+      "Signature STG1 tidak ada, mencoba mode Raw LSB (b1,rgb,lsb,xy)",
+    );
     await report("extract", "active", "Membaca bit LSB kanal R, G, B hingga null-byte (0x00)...");
 
     const rawBytes = readNullTerminatedRawLsb(stegoImageData);
@@ -453,7 +426,7 @@ const StegoEngine = (() => {
       await report(
         "extract",
         "done",
-        `${(rawBytes.length * 8).toLocaleString("id-ID")} bit (${rawBytes.length} byte) diekstrak`
+        `${(rawBytes.length * 8).toLocaleString("id-ID")} bit (${rawBytes.length} byte) diekstrak`,
       );
       await report("decrypt", "active", "Memvalidasi dan mendekode teks UTF-8...");
       try {
@@ -468,16 +441,14 @@ const StegoEngine = (() => {
             format: "Raw LSB (Standar)",
           };
         }
-      } catch {
-        // bukan UTF-8 valid
-      }
+      } catch {}
       await report("decrypt", "error", "Byte LSB bukan teks UTF-8 yang valid");
     } else {
       await report("extract", "error", "Tidak ditemukan terminator 0x00 pada bit LSB");
     }
 
     throw new Error(
-      "Tidak ditemukan pesan steganografi yang valid. Pastikan file adalah PNG asli tanpa kompresi ulang."
+      "Tidak ditemukan pesan steganografi yang valid. Pastikan file adalah PNG asli tanpa kompresi ulang.",
     );
   }
 
@@ -556,7 +527,6 @@ const StegoEngine = (() => {
 
     ctx.putImageData(out, 0, 0);
 
-    // Penanda posisi: garis penunjuk ke area asli (tanpa menutupi baris lain)
     const endRow = Math.ceil(usedPixels / w);
     const areaW = endRow > 1 ? w : usedPixels;
     const unit = Math.max(2, Math.round(Math.min(w, h) * 0.004));
@@ -580,10 +550,6 @@ const StegoEngine = (() => {
     ctx.fillText(label, pad, labelY - pad * 0.2);
   }
 
-  /**
-   * Zoom (diperbesar) ke pojok kiri atas: setiap piksel digambar sebagai kotak.
-   * Piksel pembawa pesan: merah terang = LSB 1, merah gelap = LSB 0.
-   */
   function renderDecodeZoom(stegoImageData, totalBitsUsed, canvas, bitDepth = 1) {
     const w = stegoImageData.width;
     const h = stegoImageData.height;
@@ -613,7 +579,6 @@ const StegoEngine = (() => {
       }
     }
 
-    // Garis grid tipis bila skala cukup besar
     if (scale >= 6) {
       ctx.strokeStyle = "rgba(0,0,0,0.35)";
       ctx.lineWidth = 1;
@@ -634,9 +599,6 @@ const StegoEngine = (() => {
     return { cropW, cropH, usedPixels, endRow };
   }
 
-  /**
-   * Mengambil beberapa byte pertama (bit, hex, karakter) untuk tabel proses decode.
-   */
   function getLeadingBytes(stegoImageData, count, bitDepth = 1) {
     const bytes = readBytesFromPixels(stegoImageData, count, bitDepth);
     if (!bytes) return [];
